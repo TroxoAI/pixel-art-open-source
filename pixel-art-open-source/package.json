@@ -1,0 +1,19 @@
+{
+  "name": "pixel-art-open-source",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Un chat, un chien et un renard en pixel art qui vivent dans une page web",
+  "license": "MIT",
+  "author": "Troxo SAS",
+  "type": "module",
+  "main": "dist/pixel-art.js",
+  "files": ["dist", "src", "compagnons.css"],
+  "scripts": {
+    "verifier": "tsc",
+    "construire": "esbuild src/index.ts --bundle --target=es2022 --format=esm --outfile=dist/pixel-art.js && esbuild src/index.ts --bundle --target=es2022 --format=iife --global-name=PixelArt --outfile=dist/pixel-art.global.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "typescript": "5.9.3"
+  }
+}
