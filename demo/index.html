@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compagnons pixel art</title>
+<meta name="description" content="Un chat, un chien et un renard en pixel art qui vivent dans une page web. Libres, sous licence MIT.">
+<link rel="stylesheet" href="../compagnons.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #14161a;
+    --scene: #1b1e24;
+    --trait: #353b46;
+    --texte: #eceff3;
+    --doux: #9aa4b2;
+    --accent: #f0a34a;
+    --compagnons-trait: #414957;
+    --compagnons-survol: #262b34;
+    --compagnons-accent: var(--accent);
+  }
+  :root[data-fond='clair'] {
+    color-scheme: light;
+    --page: #f6f4ef;
+    --scene: #fffdf9;
+    --trait: #d9d3c6;
+    --texte: #24211b;
+    --doux: #6d675b;
+    --accent: #b8620f;
+    --compagnons-trait: #cfc8b9;
+    --compagnons-survol: #f1ede4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--texte); font: 16px/1.55 system-ui, sans-serif; }
+  main { width: min(720px, 100% - 32px); margin: 0 auto; padding: clamp(28px, 8vh, 72px) 0 48px; }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  .chapeau { margin: 12px 0 28px; max-width: 54ch; color: var(--doux); }
+  .scene { border: 1px solid var(--trait); border-radius: 14px; background: var(--scene); overflow: hidden; }
+  #zone { height: 240px; }
+  .aide { margin: 0; padding: 14px 18px; border-top: 1px solid var(--trait); color: var(--doux); font-size: 14px; }
+  h2 { margin: 32px 0 0; font-size: 18px; line-height: 1.3; }
+  .regle { margin: 4px 0 0; color: var(--doux); font-size: 14px; }
+  .reglages { display: flex; flex-wrap: wrap; gap: 20px 32px; margin-top: 18px; }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix button, .fond { border: 1px solid var(--trait); border-radius: 10px; background: var(--scene); color: inherit; cursor: pointer; }
+  .choix button { display: grid; place-items: center; width: 52px; height: 48px; padding: 0; }
+  .choix button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .choix button:hover, .fond:hover { border-color: var(--doux); }
+  .choix button[aria-pressed='true']:hover { border-color: var(--accent); }
+  .choix canvas { width: 39px; height: 33px; image-rendering: pixelated; }
+  :is(.choix button, .fond, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--trait); color: var(--doux); font-size: 14px; }
+  .fond { min-height: 40px; padding: 0 16px; font: inherit; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Compagnons pixel art</h1>
+  <p class="chapeau">Un chat, un chien et un renard qui vivent dans une page web. Ils marchent, dorment, se lavent et jouent. Dessins et code libres, sans aucune dépendance.</p>
+
+  <div class="scene">
+    <div id="zone" class="compagnons"></div>
+    <p class="aide">Cliquez sur un animal pour le caresser, sur la petite case pour lui lancer une balle. Au bord gauche, le chat grimpe.</p>
+  </div>
+
+  <h2 id="qui">Qui vit ici ?</h2>
+  <p class="regle">Trois au plus : un quatrième prend la place du premier arrivé.</p>
+  <div class="reglages" id="reglages" role="group" aria-labelledby="qui"></div>
+
+  <div class="bas">
+    <span>Licence MIT, © 2026 Troxo SAS. <a href="../ORIGINE.md">L’origine des dessins</a></span>
+    <button type="button" class="fond" id="fond"></button>
+  </div>
+</main>
+
+<script src="../dist/pixel-art.global.js"></script>
+<script>
+const { composerLaTete, LES_ROBES, monterLesCompagnons, NOMS_DES_ANIMAUX, ROBES, TETE } = PixelArt;
+const AU_PLUS = 3;
+let fond = matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : 'sombre';
+let choisies = ['roux', 'fauve', 'renardroux'];
+
+const nommer = (robe) => `${NOMS_DES_ANIMAUX[ROBES[robe]]} ${LES_ROBES[robe].nom.toLowerCase()}`;
+const liste = () => choisies.map((robe) => ({ id: robe, nom: nommer(robe), robe }));
+const montage = monterLesCompagnons(document.getElementById('zone'), liste(), fond, true, { balle: true, mur: true });
+
+/* Une tête par robe, rangées par animal. */
+const tetes = new Map();
+for (const [animal, nom] of Object.entries(NOMS_DES_ANIMAUX)) {
+  const groupe = document.createElement('fieldset');
+  const titre = document.createElement('legend');
+  titre.textContent = nom;
+  const choix = document.createElement('div');
+  choix.className = 'choix';
+  for (const robe of Object.keys(ROBES).filter((r) => ROBES[r] === animal)) {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.title = nommer(robe);
+    bouton.setAttribute('aria-label', nommer(robe));
+    const toile = document.createElement('canvas');
+    toile.width = TETE.largeur;
+    toile.height = TETE.hauteur;
+    bouton.append(toile);
+    bouton.addEventListener('click', () => {
+      // Un quatrième prend la place du premier arrivé.
+      choisies = choisies.includes(robe) ? choisies.filter((r) => r !== robe) : [...choisies, robe].slice(-AU_PLUS);
+      accorder();
+    });
+    tetes.set(robe, { bouton, toile });
+    choix.append(bouton);
+  }
+  groupe.append(titre, choix);
+  document.getElementById('reglages').append(groupe);
+}
+
+function accorder() {
+  document.documentElement.dataset.fond = fond;
+  document.getElementById('fond').textContent = fond === 'clair' ? 'Fond sombre' : 'Fond clair';
+  for (const [robe, { bouton, toile }] of tetes) {
+    bouton.setAttribute('aria-pressed', String(choisies.includes(robe)));
+    const image = new ImageData(TETE.largeur, TETE.hauteur);
+    image.data.set(new Uint8ClampedArray(composerLaTete(robe, fond).buffer));
+    toile.getContext('2d').putImageData(image, 0, 0);
+  }
+  montage.accorder(liste(), fond);
+}
+document.getElementById('fond').addEventListener('click', () => {
+  fond = fond === 'clair' ? 'sombre' : 'clair';
+  accorder();
+});
+accorder();
+</script>
+</body>
+</html>
